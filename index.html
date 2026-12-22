@@ -352,6 +352,32 @@ h3{font-size:21px}
 .goal{font-size:18px}
 .more>summary{font-size:16px}
 @media(max-width:600px){body{font-size:17px}.steps-chk label{font-size:17px}.goalbox{flex-direction:column;align-items:flex-start;font-size:18px}}
+
+/* ===== あしらい2 ===== */
+.term{padding:0;overflow:hidden;border:2px solid var(--line);border-radius:16px;background:var(--card)}
+.term h4{background:var(--g);color:#fff;padding:12px 18px;font-size:21px}
+.trow{display:grid;grid-template-columns:5em minmax(0,1fr);gap:12px;align-items:start;padding:12px 18px;border-top:1px dashed var(--line)}
+.term h4+.trow{border-top:0}
+.trow p{margin:0;font-size:17px;line-height:1.7}
+.tl{display:inline-grid;place-items:center;border-radius:20px;font-size:14px;font-weight:900;padding:3px 0;color:#fff;background:var(--gd)}
+.t-t .tl{background:#2f6fb5}.t-e .tl{background:var(--ink)}
+.t-m{background:var(--mist)}
+@media(max-width:600px){.trow{grid-template-columns:1fr;gap:6px}.tl{justify-self:start;padding:3px 14px}}
+.lead{display:grid;gap:12px;counter-reset:ld}
+.lead p{counter-increment:ld;margin:0!important;background:var(--mist);border-radius:14px;padding:14px 18px 14px 64px;position:relative;font-size:19px!important;font-weight:700;line-height:1.6}
+.lead p::before{content:counter(ld);position:absolute;left:16px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-weight:900;font-size:17px}
+.kb{padding:6px 18px 18px}
+.kb h4{display:inline-block;background:var(--g);color:#fff;border-radius:20px;padding:4px 16px;font-size:15px;margin:20px 0 10px}
+.kb h4::before{display:none}
+.kb ul{list-style:none;padding:0;display:grid;gap:8px}
+.kb li{background:var(--page);border-radius:10px;padding:10px 14px 10px 36px;position:relative;line-height:1.7}
+.kb li::before{content:"";position:absolute;left:14px;top:1.05em;width:10px;height:10px;border-radius:50%;background:var(--g)}
+.rules .cols{gap:14px!important}
+.rules .cols div{border:0!important;background:rgba(255,255,255,.07);border-radius:14px;padding:16px 18px!important;border-left:6px solid var(--g)!important}
+.rules b{font-size:20px;margin-bottom:4px}
+.flow>div b{font-size:18px}.flow>div span{font-size:15px}
+.fig{border:2px solid var(--line);border-radius:16px}
+.fcap{font-size:18px!important;font-weight:900}
 </style>
 </head>
 <body>
@@ -2384,7 +2410,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const K="webmk-roadmap-v1";
 let st={};try{st=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
 
-const termCard=t=>`<div class="term"><h4>${esc(t[0])}</h4><dl><dt>意味</dt><dd>${esc(t[2])}</dd><dt>たとえ</dt><dd>${esc(t[3])}</dd><dt>例</dt><dd>${esc(t[4])}</dd></dl></div>`;
+const termCard=t=>`<div class="term"><h4>${esc(t[0])}</h4><div class="trow t-m"><span class="tl">意味</span><p>${esc(t[2])}</p></div><div class="trow t-t"><span class="tl">たとえ</span><p>${esc(t[3])}</p></div><div class="trow t-e"><span class="tl">例</span><p>${esc(t[4])}</p></div></div>`;
 const shot=k=>{const s=SH[k];if(!s)return"";return `<figure class="shot" style="margin-inline:0"><div class="pic" style="${s.max?`max-width:${s.max}px;margin:0 auto`:""}"><img src="${s.src}" width="${s.w}" height="${s.h}" alt="${esc(s.cap)}" loading="lazy">${s.marks.map(m=>`<span class="mk" style="left:${m[0]}%;top:${m[1]}%">${m[2]}</span>`).join("")}</div><figcaption><b>${esc(s.cap)}</b>${s.notes.map(n=>`<p>${esc(n)}</p>`).join("")}</figcaption></figure>`};
 const pager=id=>{const i=ORDER.indexOf(id),p=ORDER[i-1],n=ORDER[i+1];return `<section class="band"><div class="in pager">${p?`<a href="#${p}">← ${NAMES[p]}</a>`:"<span></span>"}${n&&n!=="words"?`<a href="#${n}">${NAMES[n]} →</a>`:`<a href="#top">トップへ</a>`}</div></section>`};
 const topbar=id=>{const i=ORDER.indexOf(id),p=ORDER[i-1],n=ORDER[i+1];return `<nav class="bar-top"><a class="home" href="#top">← トップ</a><span class="sp"></span>${p&&p!=="top"?`<a class="pn" href="#${p}">‹<span> ${NAMES[p]}</span></a>`:""}${n&&n!=="words"?`<a class="pn" href="#${n}"><span>${NAMES[n]} </span>›</a>`:""}<a class="pn" href="#words">用語集</a></nav>`};
