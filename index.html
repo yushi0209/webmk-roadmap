@@ -402,30 +402,44 @@ h3{font-size:21px}
 .qscore{margin-top:18px;border-radius:14px;padding:16px 18px;font-weight:900;font-size:19px;background:color-mix(in srgb,var(--red) 8%,var(--card));color:var(--red)}
 .qscore.full{background:var(--g);color:#fff}
 .qreset{margin-top:12px;font:inherit;font-size:16px;font-weight:700;border:2px solid var(--line);background:var(--card);border-radius:10px;padding:8px 16px;cursor:pointer;color:inherit}
+
+/* ===== 目次と開く形 ===== */
+.toplist{display:grid;gap:14px;max-width:720px;margin:0 auto}
+.tl{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:2px solid var(--line);border-left:10px solid var(--g);border-radius:16px;padding:24px 26px;text-decoration:none;color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.tl b{font-size:clamp(22px,3.2vw,28px);font-weight:900}
+.tl i{font-style:normal;font-size:34px;color:var(--g);font-weight:900}
+.tl:hover{border-color:var(--g);background:var(--mist)}
+#v-top .hero h1{text-align:center}
+.accs{display:grid;gap:12px;max-width:960px;margin:0 auto}
+.acc{background:var(--card);border:2px solid var(--line);border-radius:16px;overflow:hidden}
+.acc[open]{border-color:var(--g)}
+.acc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:16px;padding:18px 20px;font-size:inherit;color:var(--ink)}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary::before{display:none!important;content:none!important}
+.acc>summary::after{content:"＋";margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;background:var(--mist);color:var(--gd);display:grid;place-items:center;font-weight:900;font-size:20px}
+.acc[open]>summary::after{content:"－";background:var(--g);color:#fff}
+.acc[open]>summary{background:var(--mist);border-bottom:2px solid var(--line)}
+.an{flex:none;width:42px;height:42px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-weight:900;font-size:19px}
+.at{display:flex;flex-direction:column;gap:2px;min-width:0}
+.at b{font-size:20px;line-height:1.45}
+.at small{font-size:14px;color:var(--sub)}
+.ast{flex:none;font-size:14px;font-weight:700;color:var(--gd)}
+.ast:empty{display:none}
+.accbody{padding:8px 0 10px;background:var(--page)}
+.accbody .lgoal{margin:14px 18px 4px;background:var(--card);border-radius:12px;padding:12px 16px;display:flex;gap:10px;align-items:flex-start;font-weight:700;line-height:1.65}
+.accbody .lgoal .chip{flex:none;margin-top:3px}
+.accbody .band.sec{padding:10px 12px!important}
+.accbody .sec>.in{box-shadow:none;border:1px solid var(--line)}
+.view>.band>.in>.accs{padding:0}
+@media(max-width:600px){.acc>summary{padding:14px;gap:12px}.an{width:34px;height:34px;font-size:16px}.at b{font-size:18px}.accbody .band.sec{padding:8px 6px!important}}
 </style>
 </head>
 <body>
 
 <!-- トップ -->
 <div class="view" id="v-top">
-<header class="band hero"><div class="in">
-<h1>Webマーケ 教材</h1>
-<p>MEO・LINE構築・広告運用・LLMOを、初心者から一つずつ身につける教材です。</p>
-<p>学びたい項目を押すと、その教材が開きます。</p>
-<div class="prog"><span id="pt">進み具合 0%</span><span class="bar"><i id="pb"></i></span></div>
-</div></header>
-<section class="band"><div class="in">
-<div class="cards topcards" id="acards"></div>
-<div class="cards">
-<a class="card sub" href="#start"><b>最初に知っておくこと</b><p>お客さんが申し込むまでの流れと、どの項目にも出てくる基本の言葉。</p><span class="go">開く →</span></a>
-<a class="card sub" href="#words"><b>用語集</b><p>出てくる言葉を、まとめて調べられます。</p><span class="go">開く →</span></a>
-<a class="card sub" href="#money"><b>お金のかけ方と、勉強の決まり</b><p>投資するのは広告運用だけ。ほかは公式の講座と実践で身につけます。</p><span class="go">開く →</span></a>
-</div>
-</div></section>
-<footer class="band"><div class="in">
-<button id="reset" type="button">チェックをすべて外す</button>
-<p class="note" style="margin-top:12px">チェックの記録は、このブラウザの中だけに保存されます。</p>
-</div></footer>
+<header class="band hero"><div class="in"><h1>Webマーケ 教材</h1></div></header>
+<section class="band"><div class="in"><nav class="toplist" id="acards"></nav></div></section>
 </div>
 
 <!-- 最初に知っておくこと -->
@@ -2471,13 +2485,11 @@ const figHTML=f=>{const T=f.title?`<div class="fg-title">${esc(f.title)}</div>`:
  else if(f.type==="screen")b=`<div class="fg-dev ${f.device==="pc"?"pc":"phone"}"><div class="fg-bar"><i></i><i></i><i></i></div>${f.rows.map(r=>`<div class="fg-row${r.hi?" hi":""}"><b>${esc(r.h)}</b>${r.s?`<span>${esc(r.s)}</span>`:""}${r.hi?`<em>ここを触る</em>`:""}</div>`).join("")}</div>`;
  else if(f.type==="cycle"){const n=f.items.length;b=`<div class="fg-cyc" style="--n:${n}"><div class="fg-core">くり返す</div>${f.items.map((it,k)=>{const ang=-90+360*k/n;const x=50+38*Math.cos(ang*Math.PI/180),y=50+38*Math.sin(ang*Math.PI/180);return `<div class="fg-ci" style="left:${x}%;top:${y}%"><span class="fg-no">${k+1}</span><b>${esc(it.h)}</b>${it.s?`<span>${esc(it.s)}</span>`:""}</div>`}).join("")}</div><ol class="fg-cyc-list">${f.items.map(it=>`<li><b>${esc(it.h)}</b>${it.s?`<span>${esc(it.s)}</span>`:""}</li>`).join("")}<li class="again">1に戻って、くり返す</li></ol>`}
  return `<figure class="fg">${T}${b}</figure>`};
-function lessonView(x,L,i,n){const id=`${x.id}-${i}`,prev=i>0?`#${x.id}-${i-1}`:null,next=i<n-1?`#${x.id}-${i+1}`:null;
+function lessonBody(x,L,i,n){const id=`${x.id}-${i}`,prev=i>0?`#${x.id}-${i-1}`:null,next=i<n-1?`#${x.id}-${i+1}`:null;
  const sh=SS[id]||[];const at=j=>sh.filter(s=>s.step===j);
  const pts=L.points||[];
- return `<div class="view lesson" id="v-${id}" data-area="${x.id}" data-name="${esc(NAMES[x.id]+" レッスン"+i)}">
-<nav class="bar-top"><a class="home" href="#${x.id}">← ${NAMES[x.id]}</a><span class="sp"></span>${prev?`<a class="pn" href="${prev}">‹<span> 前へ</span></a>`:""}${next?`<a class="pn" href="${next}"><span>次へ </span>›</a>`:""}<a class="pn" href="#words">用語集</a></nav>
-<header class="band hero lhero"><div class="in"><span class="when">${NAMES[x.id]}　レッスン ${i} / ${n-1}${L.time?`　目安 ${esc(L.time)}`:""}</span><h1>${esc(L.title)}</h1>
-<p>${esc(L.goal)}</p></div></header>
+ return `<div class="accbody">
+${L.goal?`<p class="lgoal"><span class="chip">ゴール</span>${esc(L.goal)}</p>`:""}
 ${(L.figs||[]).length?`<section class="band sec figsec"><div class="in"><h2 class="h-fig">このレッスンを図でいうと</h2>${L.figs.map(figHTML).join("")}</div></section>`:""}
 ${(()=>{const ys=YV.filter(v=>v.area===x.id&&v.lesson===i);return ys.length?`<section class="band sec ytsec"><div class="in"><h2 class="h-fig">まず動画で見る（${ys.length}本）</h2><p class="note">文字を読む前に、動画でイメージをつかみます。画像を押すと、ここで再生されます。</p><div class="vgrid">${ys.map(ytcard).join("")}</div></div></section>`:""})()}
 <section class="band sec" id="${id}-pre"><div class="in"><h2><span class="n">1</span>　前提知識</h2>
@@ -2496,7 +2508,6 @@ ${L.check?`<div class="goal"><b>できたかの確かめ方</b><br><span class="
 ${(L.src||[]).length?`<details class="more"><summary>参考にするページ・教材（${L.src.length}件）</summary><ul>${L.src.map(s=>`<li>${s[1]?`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`:esc(s[0])}</li>`).join("")}</ul></details>`:""}
 </div></section>
 ${quizHTML(L,id)}<section class="band sec"><div class="in"><label class="done-box"><input type="checkbox" class="les" id="${x.id}-L${i}"><span>このレッスンを完了にする</span></label></div></section>
-<section class="band"><div class="in pager">${prev?`<a href="${prev}">← 前のレッスン</a>`:`<a href="#${x.id}">← ${NAMES[x.id]}のページ</a>`}${next?`<a href="${next}">次のレッスン →</a>`:`<a href="#${x.id}">${NAMES[x.id]}のページへ戻る</a>`}</div></section>
 </div>`}
 
 /* 最初に知っておくこと */
@@ -2506,32 +2517,14 @@ document.getElementById("v-start").innerHTML=topbar("start")+`<header class="ban
 const LS=window.LESSONS||{};
 const lessonsOf=id=>(LS[id]&&LS[id].lessons)||[];
 const lessonCard=(id,L,i)=>`<a class="card lcard" href="#${id}-${i}"><span class="k">レッスン ${i}${i===0?"（はじめの一歩）":""}</span><b>${esc(L.title)}</b><p>${esc(L.goal)}</p><span class="go" data-lc="${id}-L${i}">開く →</span></a>`;
-document.getElementById("areas").innerHTML=S.map(x=>{const g=G[x.id];const n0=g?2:0;const Ls=lessonsOf(x.id);return `<div class="view" id="v-${x.id}">${topbar(x.id)}
-<header class="band hero"><div class="in"><h1>${esc(x.t)}</h1><p>${esc(x.why)}</p>
-<div class="toc"><a href="#${x.id}-do">教材</a>${g?`<a href="#${x.id}-intro">3行でいうと</a><a href="#${x.id}-words">覚える言葉</a>`:""}<a href="#${x.id}-goal">ゴールと注意</a>${x.id!=="set"?`<a href="#${x.id}-kn">もっと詳しく</a>`:""}</div></div></header>
-<section class="band sec" id="${x.id}-do"><div class="in">
-<h2><span class="n">1</span>　教材（上から順に）</h2>
-<p class="note">1つのレッスンは「前提知識 → ポイント → 実践」の順です。終わったら、レッスンの一番下で「完了」にします。</p>
-<div class="cards">${Ls.map((L,i)=>lessonCard(x.id,L,i)).join("")}</div>
-</div></section>
-${guideBlock(g,x.id)}
-<section class="band sec" id="${x.id}-goal"><div class="in">
-<h2><span class="n">${n0+2}</span>　この項目のゴールと注意</h2>
-<div class="goalbox"><span class="chip big">ゴール</span><p>${esc(x.goal)}</p></div>
-<div class="icards">
-<div class="icard"><div class="ih"><span class="chip">動画</span>動画との組み合わせ</div><p class="tx">${esc(x.video)}</p></div>
-${x.sell?`<div class="icard"><div class="ih"><span class="chip">売上</span>売り方</div><p>${esc(x.sell)}</p></div>`:""}
-${x.learn.length?`<div class="icard"><div class="ih"><span class="chip">公式</span>まず開く公式ページ</div><div class="linkbtns">${x.learn.map(l=>l[1].startsWith("#")?`<span>${esc(l[0])}</span>`:`<a href="${l[1]}" target="_blank" rel="noopener">${esc(l[0])}<i>↗</i></a>`).join("")}</div></div>`:""}
-${x.warn?`<div class="icard warnc"><div class="ih"><span class="chip">注意</span>気をつけること</div><p class="tx">${esc(x.warn)}</p></div>`:""}
-</div>
-</div></section>
-${x.id!=="set"?`<section class="band sec" id="${x.id}-kn"><div class="in"><h2><span class="n">${n0+3}</span>　もっと詳しく知る</h2><p class="note">レッスンで分からない所があった時の辞書です。公式の講座とドライブの教材から集めた要点です。</p><div class="knh"></div></div></section>`:""}
-${pager(x.id)}</div>
-${Ls.map((L,i)=>lessonView(x,L,i,Ls.length)).join("")}`}).join("");
+const accItem=(x,L,i,n)=>`<details class="acc" id="${x.id}-${i}"><summary><span class="an">${i+1}</span><span class="at"><b>${esc(L.title)}</b>${L.time?`<small>目安 ${esc(L.time)}</small>`:""}</span><span class="ast" data-lc="${x.id}-L${i}"></span></summary>${lessonBody(x,L,i,n)}</details>`;
+document.getElementById("areas").innerHTML=S.filter(x=>x.id!=="set").map(x=>{const Ls=lessonsOf(x.id);return `<div class="view" id="v-${x.id}" data-area="${x.id}"><nav class="bar-top"><a class="home" href="#top">← トップ</a><span class="sp"></span></nav>
+<header class="band hero"><div class="in"><h1>${esc(x.t)}</h1></div></header>
+<section class="band"><div class="in"><div class="accs">${Ls.map((L,i)=>accItem(x,L,i,Ls.length)).join("")}</div></div></section></div>`}).join("");
 document.querySelectorAll("#kn-store .kn").forEach(k=>{const h=document.querySelector(`#v-${k.dataset.for} .knh`);if(h)h.appendChild(k)});
 
 /* 領域カード */
-document.getElementById("acards").innerHTML=S.map(x=>`<a class="card" href="#${x.id}"><span class="k">レッスン ${lessonsOf(x.id).length}本</span><b>${esc(x.t)}</b><p>${esc(x.why)}</p><span class="go" data-pc="${x.id}">開く →</span></a>`).join("");
+document.getElementById("acards").innerHTML=S.filter(x=>x.id!=="set").map(x=>`<a class="tl" href="#${x.id}"><b>${esc(NAMES[x.id])}</b><i>›</i></a>`).join("");
 
 /* 用語集 */
 const ALL=[];["start","meo","line","ad","llmo"].forEach(a=>{if(G[a])G[a].terms.forEach(t=>ALL.push([a,t]))});
@@ -2545,14 +2538,15 @@ const linkTerms=(root,area)=>{const list=[];[area,"start"].forEach(a=>{if(G[a])G
  const re=new RegExp(list.map(l=>l[0].replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"));const map=new Map(list);
  const used=new Set();root.querySelectorAll(".tx,.lead p").forEach(el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest("a,button,code")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
   nodes.forEach(n=>{let guard=0;while(n&&guard++<20){const m=n.nodeValue.match(re);if(!m)break;const r=n.splitText(m.index);const tail=r.splitText(m[0].length);if(used.has(map.get(m[0]))){n=tail;continue}used.add(map.get(m[0]));const b=document.createElement("button");b.type="button";b.className="term-btn";b.textContent=m[0];b.dataset.a=area;b.dataset.t=map.get(m[0])[0];r.replaceWith(b);n=tail}})})};
-document.querySelectorAll("#areas .view").forEach(v=>linkTerms(v,v.dataset.area||v.id.slice(2)));
+document.querySelectorAll("#areas .acc").forEach(d=>linkTerms(d,d.closest(".view").dataset.area));
 document.addEventListener("click",e=>{const b=e.target.closest(".term-btn");if(b){e.preventDefault();const t=(G[b.dataset.a]?.terms||[]).concat(G.start.terms).find(x=>x[0]===b.dataset.t);if(t){popc.innerHTML=`<h4>${esc(t[0])}</h4><p style="margin-top:6px"><b>意味：</b>${esc(t[2])}</p><p><b>たとえ：</b>${esc(t[3])}</p><p><b>例：</b>${esc(t[4])}</p>`;pop.classList.add("on")}return}
  if(e.target.closest("#pop .x")||(!e.target.closest("#pop")))pop.classList.remove("on")});
 addEventListener("keydown",e=>{if(e.key==="Escape")pop.classList.remove("on")});
 document.addEventListener("click",e=>{const q=e.target.closest(".qb");if(q){const li=q.closest(".qz");if(li.classList.contains("done"))return;const ok=+q.dataset.j===+li.dataset.a;li.classList.add("done",ok?"ok":"ng");q.classList.add("pick");li.querySelectorAll(".qb")[li.dataset.a].classList.add("right");const ex=li.querySelector(".qe");ex.hidden=false;ex.querySelector("b").textContent=ok?"正解！":"ざんねん。正解は "+"ABC"[li.dataset.a];const ol=li.closest(".quiz"),all=ol.querySelectorAll(".qz"),dn=ol.querySelectorAll(".qz.done");if(dn.length===all.length){const sc=ol.parentElement.querySelector(".qscore");const n=ol.querySelectorAll(".qz.ok").length;sc.hidden=false;sc.className="qscore"+(n===all.length?" full":"");sc.textContent=n===all.length?`${n} / ${all.length} 問正解。身についています。完了にして次へ進みましょう。`:`${n} / ${all.length} 問正解。間違えた所の解説と「前提知識」を読み返してから、もう一度解いてみましょう。`}return}
 const rs=e.target.closest(".qreset");if(rs){const sec=rs.closest(".in");sec.querySelectorAll(".qz").forEach(li=>{li.className="qz";li.querySelectorAll(".qb").forEach(b=>b.className="qb");li.querySelector(".qe").hidden=true});sec.querySelector(".qscore").hidden=true;return}
-const y=e.target.closest(".ytp");if(y){const f=document.createElement("iframe");f.src=`https://www.youtube-nocookie.com/embed/${y.dataset.yt}?autoplay=1&rel=0${+y.dataset.st?`&start=${y.dataset.st}`:""}`;f.allow="autoplay; fullscreen; picture-in-picture; encrypted-media";f.allowFullscreen=true;f.className="vframe";y.replaceWith(f);return}
-const b=e.target.closest(".vplay");if(!b)return;const f=document.createElement("iframe");f.src=`https://player.vimeo.com/video/${b.dataset.vid}?${b.dataset.h?`h=${b.dataset.h}&`:""}autoplay=1`;f.allow="autoplay; fullscreen; picture-in-picture";f.title=b.getAttribute("aria-label");f.className="vframe";b.replaceWith(f)});
+const y=e.target.closest(".ytp");if(y){const f=document.createElement("iframe");f.src=`https://www.youtube-nocookie.com/embed/${y.dataset.yt}?autoplay=1&rel=0${+y.dataset.st?`&start=${y.dataset.st}`:""}`;f.allow="autoplay; fullscreen; picture-in-picture; encrypted-media";f.allowFullscreen=true;f.className="vframe";f._orig=y;y.replaceWith(f);return}
+const b=e.target.closest(".vplay");if(!b)return;const f=document.createElement("iframe");f.src=`https://player.vimeo.com/video/${b.dataset.vid}?${b.dataset.h?`h=${b.dataset.h}&`:""}autoplay=1`;f.allow="autoplay; fullscreen; picture-in-picture";f.title=b.getAttribute("aria-label");f.className="vframe";f._orig=b;b.replaceWith(f)});
+document.addEventListener("toggle",e=>{const d=e.target;if(!d.matches||!d.matches("details.acc"))return;if(d.open){const id=d.id;if(location.hash.slice(1)!==id)history.replaceState(null,"","#"+id)}else d.querySelectorAll("iframe.vframe").forEach(f=>{if(f._orig)f.replaceWith(f._orig);else f.remove()})},true);
 
 /* ページの切り替え（#名前） */
 const show=()=>{const h=(location.hash||"#top").slice(1);let id=h,anchor=null;
@@ -2560,7 +2554,7 @@ const show=()=>{const h=(location.hash||"#top").slice(1);let id=h,anchor=null;
   if(parts.length>2&&document.getElementById("v-"+two)){id=two;anchor=h}else if(ORDER.includes(parts[0])){id=parts[0];anchor=h}else id="top"}
  const v=document.getElementById("v-"+id);
  document.querySelectorAll(".view").forEach(el=>el.classList.toggle("on",el===v));pop.classList.remove("on");
- if(anchor){const el=document.getElementById(anchor);if(el)el.scrollIntoView()}else scrollTo(0,0);
+ if(anchor){const el=document.getElementById(anchor);if(el){const d=el.closest("details.acc");if(d)d.open=true;el.scrollIntoView()}}else scrollTo(0,0);
  document.title=(id==="top"?"":(v.dataset.name||NAMES[id])+"｜")+"Webマーケ勉強ロードマップ"};
 addEventListener("hashchange",show);
 
@@ -2568,11 +2562,11 @@ addEventListener("hashchange",show);
 const boxes=[...document.querySelectorAll(".chk input,.done-box input")];
 const les=[...document.querySelectorAll("input.les")];
 const draw=()=>{const done=les.filter(b=>b.checked).length,p=les.length?Math.round(done/les.length*100):0;
- document.getElementById("pt").textContent=`進み具合 ${p}%（レッスン ${done}/${les.length}）`;document.getElementById("pb").style.width=p+"%";
+ const pt=document.getElementById("pt");if(pt)pt.textContent=`進み具合 ${p}%（レッスン ${done}/${les.length}）`;const pb=document.getElementById("pb");if(pb)pb.style.width=p+"%";
  document.querySelectorAll("[data-pc]").forEach(el=>{const bs=les.filter(b=>b.id.startsWith(el.dataset.pc+"-L"));el.textContent=`開く →（レッスン ${bs.filter(b=>b.checked).length}/${bs.length} 完了）`});
- document.querySelectorAll("[data-lc]").forEach(el=>{const b=document.getElementById(el.dataset.lc);el.textContent=b&&b.checked?"完了 ✓":"開く →"})};
+ document.querySelectorAll("[data-lc]").forEach(el=>{const b=document.getElementById(el.dataset.lc);el.textContent=b&&b.checked?"完了 ✓":""})};
 boxes.forEach(b=>{b.checked=!!st[b.id];b.addEventListener("change",()=>{st[b.id]=b.checked;try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}draw()})});
-document.getElementById("reset").addEventListener("click",()=>{boxes.forEach(b=>b.checked=false);st={};try{localStorage.removeItem(K)}catch(e){}draw()});
+document.getElementById("reset")?.addEventListener("click",()=>{boxes.forEach(b=>b.checked=false);st={};try{localStorage.removeItem(K)}catch(e){}draw()});
 draw();show();
 }
 </script>
